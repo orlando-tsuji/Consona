@@ -1,0 +1,15 @@
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\bin\Debug\net10.0\Consona.Application.deps.json
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\bin\Debug\net10.0\Consona.Application.dll
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\bin\Debug\net10.0\Consona.Application.pdb
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\bin\Debug\net10.0\Consona.Domain.dll
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\bin\Debug\net10.0\Consona.Domain.pdb
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\obj\Debug\net10.0\Consona.Application.csproj.AssemblyReference.cache
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\obj\Debug\net10.0\Consona.Application.GeneratedMSBuildEditorConfig.editorconfig
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\obj\Debug\net10.0\Consona.Application.AssemblyInfoInputs.cache
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\obj\Debug\net10.0\Consona.Application.AssemblyInfo.cs
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\obj\Debug\net10.0\Consona.Application.csproj.CoreCompileInputs.cache
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\obj\Debug\net10.0\Consona..0EEF7216.Up2Date
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\obj\Debug\net10.0\Consona.Application.dll
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\obj\Debug\net10.0\refint\Consona.Application.dll
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\obj\Debug\net10.0\Consona.Application.pdb
+D:\Users\Nando\Documents\dev\.NET\Projetos\Consona\backend\Consona.Application\obj\Debug\net10.0\ref\Consona.Application.dll

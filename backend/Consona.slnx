@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Consona.Api/Consona.Api.csproj" />
+  <Project Path="Consona.Application/Consona.Application.csproj" />
+  <Project Path="Consona.Domain/Consona.Domain.csproj" />
+  <Project Path="Consona.Infrastructure/Consona.Infrastructure.csproj" />
+</Solution>
