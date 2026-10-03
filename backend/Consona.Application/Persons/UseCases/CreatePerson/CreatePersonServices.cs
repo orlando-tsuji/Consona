@@ -31,6 +31,12 @@ namespace Consona.Application.Persons.UseCases.CreatePerson
                 throw new RequestValidationException(
                     "O telefone da pessoa é obrigatório.");
             }
+            if (!Enum.IsDefined(request.Division))
+            {
+                throw new RequestValidationException(
+                    "Divisão inválida.");
+            }
+
             var emailAlreadyExists = await _personRepository.ExistsByEmailAsync(request.Email, cancellationToken);
 
             if (emailAlreadyExists)
@@ -42,7 +48,8 @@ namespace Consona.Application.Persons.UseCases.CreatePerson
                 request.Name,
                 request.Email,
                 request.Phone,
-                request.BirthDate
+                request.BirthDate,
+                request.Division
             );
 
             await _personRepository.AddAsync(person, cancellationToken);

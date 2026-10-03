@@ -16,7 +16,6 @@ namespace Consona.Domain.Entities
 
         public Person Person { get; private set; } = default!;
         public MemberStatus Status { get; private set; }
-        public MemberDivision Division { get; private set; }
 
         public Instrument Instrument { get; private set; } = default!;
         public Naipe Naipe { get; private set; } = default!;
@@ -26,7 +25,7 @@ namespace Consona.Domain.Entities
             // Usado pelo EF Core para materialização da entidade a partir do banco.
         }
 
-        public Member(Guid personId, Guid instrumentId, Guid naipeId, MemberDivision division)
+        public Member(Guid personId, Guid instrumentId, Guid naipeId)
         {
             if (instrumentId == Guid.Empty)
                 throw new ArgumentException(
@@ -50,12 +49,7 @@ namespace Consona.Domain.Entities
             InstrumentId = instrumentId;
             NaipeId = naipeId;
             Status = MemberStatus.Active;
-            ChangeDivision(division);
         }
 
-        public void ChangeDivision(MemberDivision division)
-        {
-            Division = division;
-        }
     }
 }

@@ -8,7 +8,7 @@ namespace Consona.Domain.Entities
     public sealed class Naipe
     {
         public Guid Id { get; private set; }
-        public string Name { get; set; }
+        public string Name { get; private set; }
 
         private Naipe()
         {

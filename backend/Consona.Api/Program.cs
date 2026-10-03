@@ -11,6 +11,9 @@ using Consona.Application.Abstractions.Persistence;
 using Consona.Application.Instruments.UseCases.GetInstrument;
 using Consona.Application.Instruments.UseCases.CreateInstrument;
 using Consona.Application.Instruments.Repositories;
+using Consona.Application.Naipes.UseCases.CreateNaipe;
+using Consona.Application.Naipes.UseCases.GetNaipe;
+using Consona.Application.Naipes.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,12 +30,15 @@ builder.Services.AddDbContext<ConsonaDbContext>(options =>
 // Injeção de Dependência para repositórios e serviços
 builder.Services.AddScoped<IPersonRepository, PersonRepository>();
 builder.Services.AddScoped<IInstrumentRepository, InstrumentRepository>();
+builder.Services.AddScoped<INaipeRepository, NaipeRepository>();
 builder.Services.AddScoped<IUnitOfWork>(serviceProvider =>
     serviceProvider.GetRequiredService<ConsonaDbContext>());
 builder.Services.AddScoped<CreatePersonServices>();
 builder.Services.AddScoped<GetPersonServices>();
 builder.Services.AddScoped<GetInstrumentServices>();
 builder.Services.AddScoped<CreateInstrumentServices>();
+builder.Services.AddScoped<CreateNaipesServices>();
+builder.Services.AddScoped<GetNaipesServices>();
 
 // Identity
 builder.Services

@@ -47,11 +47,6 @@ namespace Consona.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("Division")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
                     b.Property<Guid>("InstrumentId")
                         .HasColumnType("uniqueidentifier");
 
@@ -72,7 +67,8 @@ namespace Consona.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("NaipeId");
 
-                    b.HasIndex("PersonId");
+                    b.HasIndex("PersonId")
+                        .IsUnique();
 
                     b.ToTable("Members", (string)null);
                 });
@@ -104,6 +100,11 @@ namespace Consona.Infrastructure.Persistence.Migrations
 
                     b.Property<DateOnly>("BirthDate")
                         .HasColumnType("date");
+
+                    b.Property<string>("Division")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -340,8 +341,8 @@ namespace Consona.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.HasOne("Consona.Domain.Entities.Person", "Person")
-                        .WithMany()
-                        .HasForeignKey("PersonId")
+                        .WithOne()
+                        .HasForeignKey("Consona.Domain.Entities.Member", "PersonId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 

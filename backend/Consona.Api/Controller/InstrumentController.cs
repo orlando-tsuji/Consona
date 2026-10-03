@@ -10,19 +10,19 @@ namespace Consona.Api.Controller
 {
     [ApiController]
     [Route("api/instruments")]
-    public class InstrumentController : ControllerBase
+    public class InstrumentsController : ControllerBase
     {
         private readonly CreateInstrumentServices _createInstrumentService;
         private readonly GetInstrumentServices _getInstrumentService;
 
-        public InstrumentController(CreateInstrumentServices createInstrumentService, GetInstrumentServices getInstrumentService)
+        public InstrumentsController(CreateInstrumentServices createInstrumentService, GetInstrumentServices getInstrumentService)
         {
             _createInstrumentService = createInstrumentService;
             _getInstrumentService = getInstrumentService;
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<GetAllInstrumentResponseDTO?>>> GetAllInstrument(CancellationToken cancellationToken)
+        public async Task<ActionResult<IEnumerable<GetAllInstrumentResponseDTO>>> GetAllInstrument(CancellationToken cancellationToken)
         {
             var instruments = await _getInstrumentService.GetAllInstruments(cancellationToken);
 

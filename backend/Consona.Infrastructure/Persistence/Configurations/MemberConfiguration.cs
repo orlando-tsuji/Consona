@@ -15,19 +15,14 @@ public sealed class MemberConfiguration : IEntityTypeConfiguration<Member>
         builder.Property(x => x.PersonId)
             .IsRequired();
 
-        builder.Property(x => x.Division)
-            .HasConversion<string>()
-            .HasMaxLength(20)
-            .IsRequired();
-
         builder.Property(x => x.Status)
             .HasConversion<string>()
             .HasMaxLength(20)
             .IsRequired();
 
         builder.HasOne(x => x.Person)
-            .WithMany()
-            .HasForeignKey(x => x.PersonId)
+            .WithOne()
+            .HasForeignKey<Member>(x => x.PersonId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Instrument).WithMany().HasForeignKey(x => x.InstrumentId).OnDelete(DeleteBehavior.Restrict);

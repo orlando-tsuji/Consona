@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Consona.Domain.Enums;
 
 namespace Consona.Domain.Entities
 {
@@ -12,7 +13,7 @@ namespace Consona.Domain.Entities
         public string Email { get; private set; }
         public string Phone { get; private set; }
         public DateOnly BirthDate { get; private set; }
-
+        public MemberDivision Division { get; private set; }
         private Person(string name)
         {
             Name = string.Empty;
@@ -21,13 +22,14 @@ namespace Consona.Domain.Entities
             Name = name;
         }
 
-        public Person(string name, string email, string phone, DateOnly birthDate)
+        public Person(string name, string email, string phone, DateOnly birthDate, MemberDivision division)
         {
             Id = Guid.NewGuid();
             ChangeName(name);
             ChangeEmail(email);
             ChangePhone(phone);
             ChangeBirthDate(birthDate);
+            ChangeDivision(division);
         }
 
         public void ChangeName(string name)
@@ -75,5 +77,9 @@ namespace Consona.Domain.Entities
             BirthDate = birthDate;
         }
 
+        public void ChangeDivision(MemberDivision division)
+        {
+            Division = division;
+        }
     }
 }

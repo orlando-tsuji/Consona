@@ -26,5 +26,10 @@ public class PersonConfiguration : IEntityTypeConfiguration<Person>
 
         builder.Property(x => x.BirthDate)
             .IsRequired();
+
+        builder.Property(x => x.Division)
+        .HasConversion<string>()
+        .HasMaxLength(50)
+        .IsRequired();
     }
 }
