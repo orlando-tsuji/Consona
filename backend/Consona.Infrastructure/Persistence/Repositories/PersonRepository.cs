@@ -46,7 +46,7 @@ namespace Consona.Infrastructure.Persistence.Repositories
                 person.Email,
                 person.Phone,
                 person.BirthDate
-            )).ToListAsync(cancellationToken = default);
+            )).ToListAsync(cancellationToken);
 
             if (person is null) return null;
 
