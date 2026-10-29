@@ -29,7 +29,7 @@ namespace Consona.Infrastructure.Persistence.Repositories
             await _context.Persons.AddAsync(person, cancellationToken);
         }
 
-        public async Task<Person?> GetPerson(Guid id, CancellationToken cancellationToken = default)
+        public async Task<Person?> GetPersonById(Guid id, CancellationToken cancellationToken = default)
         {
             var person = await _context.Persons.AsNoTracking().FirstOrDefaultAsync(person => person.Id == id, cancellationToken);
 

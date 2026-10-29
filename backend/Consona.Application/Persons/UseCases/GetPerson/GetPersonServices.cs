@@ -21,7 +21,7 @@ namespace Consona.Application.Persons.UseCases.GetPerson
 
         public async Task<GetPersonResponseDTO?> GetPersonById(Guid id, CancellationToken cancellationToken = default)
         {
-            var person = await _personRepository.GetPerson(id, cancellationToken);
+            var person = await _personRepository.GetPersonById(id, cancellationToken);
 
             if(person is null) return null;
 

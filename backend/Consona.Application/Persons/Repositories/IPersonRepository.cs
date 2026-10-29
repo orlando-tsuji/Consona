@@ -11,7 +11,7 @@ namespace Consona.Application.Persons.Repositories
     {
         Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default);
         Task AddAsync(Person person, CancellationToken cancellationToken = default); 
-        Task<Person?> GetPerson(Guid id, CancellationToken cancellationToken = default);
+        Task<Person?> GetPersonById(Guid id, CancellationToken cancellationToken = default);
         Task<IEnumerable<GetPersonResponseDTO>?> GetAllPersons(CancellationToken cancellationToken = default);
     }
 }
