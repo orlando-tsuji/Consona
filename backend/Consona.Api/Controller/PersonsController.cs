@@ -44,14 +44,9 @@ namespace Consona.Api.Controller
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<GetPersonResponseDTO>>> GetPersons(CancellationToken cancellationToken)
+        public async Task<ActionResult<IEnumerable<GetPersonResponseDTO>>> GetAllPersons(CancellationToken cancellationToken)
         {
             var persons = await _getPersonServices.GetAllPersons(cancellationToken);
-
-            if (persons is null)
-            {
-                return NotFound();
-            }
 
             return Ok(persons);
         }

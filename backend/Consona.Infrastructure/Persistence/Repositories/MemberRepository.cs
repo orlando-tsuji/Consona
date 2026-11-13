@@ -47,9 +47,11 @@ namespace Consona.Infrastructure.Persistence.Repositories
 
         public async Task<Member?> GetMemberById(Guid id, CancellationToken cancellationToken = default)
         {
-            var member = await _context.Members.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id, cancellationToken);
-
-            if(member == null) return null;
+            var member = await _context.Members.AsNoTracking()
+                .Include(m => m.Person)
+                .Include(m => m.Instrument)
+                .Include(m => m.Naipe)
+                .FirstOrDefaultAsync(m => m.Id == id, cancellationToken);
 
             return member;
         }

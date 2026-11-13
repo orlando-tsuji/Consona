@@ -1,5 +1,5 @@
 # Consona – Documento de Arquitetura Técnica
-**Versão:** 0.4 — Atualização de 01/10/2026
+**Versão:** 0.5 — Atualização de 04/11/2026
 
 ---
 
@@ -68,7 +68,7 @@ Consona.Api
 Consona.Application
 Consona.Domain
 Consona.Infrastructure
-Consona.Tests (planejado)
+Consona.Tests
 ```
 
 ## Responsabilidade de cada projeto
@@ -105,10 +105,10 @@ Consona.Tests (planejado)
 - Repositórios
 - Serviços externos
 
-### Consona.Tests (planejado)
+### Consona.Tests
 
-- Testes unitários
-- Testes de integração
+- Testes unitários de Domain e Application (xUnit e NSubstitute)
+- Testes de integração (planejados)
 
 ---
 
@@ -120,7 +120,7 @@ Consona.Tests (planejado)
 
 Representa uma pessoa cadastrada no sistema.
 
-Responsável pelos dados pessoais e, conforme a decisão do ADR-005, pela divisão organizacional da pessoa na BSGI. A transferência de Division para Person está pendente de implementação.
+Responsável pelos dados pessoais e, conforme a decisão do ADR-005, pela divisão organizacional da pessoa na BSGI.
 
 Não possui responsabilidade sobre autenticação.
 
@@ -322,7 +322,9 @@ Divisão organizacional em Person e participação única na orquestra.
 
 **Data:** 01/10/2026.
 
-**Status:** Aceito. Alterações de domínio, contratos, mapeamento e banco pendentes de implementação.
+**Status:** Aceito e implementado em grande parte. Pendências em 04/11/2026: validar o valor em Person.ChangeDivision e traduzir a violação do índice único de Member.PersonId para 409.
+
+A migration AjusteEntidadePerson transferiu Division para Persons preenchendo o registro existente no banco local e interrompe a execução se alguma pessoa ficar sem divisão. Em outro banco com dados, como o Azure SQL, o preenchimento precisará ser revisto antes de aplicar a migration.
 
 **Contexto**
 
@@ -332,7 +334,7 @@ A hipótese anterior de criar um Member separado para cada função administrati
 
 **Decisão**
 
-- Preservar o conceito de divisão organizacional e transferir a propriedade Division de Member para Person, com sua validação e persistência. O nome proposto para o enum é Division, substituindo MemberDivision.
+- Preservar o conceito de divisão organizacional e transferir a propriedade Division de Member para Person, com sua validação e persistência. O enum mantém o nome MemberDivision.
 - Adotar a relação Person 1 → 0..1 Member: uma pessoa pode ser cadastrada antes de integrar a orquestra; cada Member pertence obrigatoriamente a uma Person.
 - Manter InstrumentId e NaipeId obrigatórios em Member. Cada participação terá um instrumento e um naipe no MVP.
 - Representar funções administrativas como zero ou várias responsabilidades da mesma participação. Sua estrutura de armazenamento será definida posteriormente; este ADR não cria uma nova entidade ou enum para elas.
@@ -358,19 +360,19 @@ Manter a divisão junto aos dados da pessoa evita atribuir ao vínculo musical u
 Não adotar Person 1:N Member para funções administrativas nem tornar instrumento e naipe opcionais para esses músicos. A participação em vários grupos e os grupos sem atividade musical estão fora desta decisão e exigiriam nova revisão do modelo.
 
 ---
-# 11. Estado da implementação em 30/09/2026
+# 11. Estado da implementação em 04/11/2026
 
-Este retrato registra a revisão de 30/09/2026. O ADR-005, aceito em 01/10/2026, descreve a evolução planejada e não significa que ela já foi aplicada ao código ou banco.
+Este retrato registra a revisão de 04/11/2026 e substitui o de 30/09/2026.
 
 ## Organização e persistência
 
-A Application está organizada por feature: Persons, Instruments e Naipes, cada uma com contratos de repositório, DTOs e casos de uso. Implementações dos repositórios ficam na Infrastructure.
+A Application está organizada por feature: Persons, Instruments, Naipes e Members, cada uma com contratos de repositório, DTOs e casos de uso. Implementações dos repositórios ficam na Infrastructure.
 
 IUnitOfWork está em Application/Abstractions/Persistence. ConsonaDbContext implementa CommitAsync por meio de SaveChangesAsync. O registro scoped resolve a mesma instância de contexto usada pelos repositórios. Casos de uso de escrita coordenam a inclusão e o commit; consultas não precisam confirmar alterações.
 
-Person, Member, Instrument e Naipe possuem entidades e configurações EF Core. As migrations InitialIdentity e AddMembersStructure compõem a base existente. Member usa PersonId, InstrumentId, NaipeId e MemberDivision; não há MemberInstrument no MVP atual. O desenho inicial do produto com múltiplos instrumentos por vínculo fica substituído, para esta etapa, por um instrumento por Member.
+Person, Member, Instrument e Naipe possuem entidades e configurações EF Core. As migrations são InitialIdentity, AddMembersStructure e AjusteEntidadePerson. Member usa PersonId, InstrumentId e NaipeId; Division pertence a Person, conforme o ADR-005. Não há MemberInstrument no MVP atual. O desenho inicial do produto com múltiplos instrumentos por vínculo fica substituído, para esta etapa, por um instrumento por Member.
 
-A associação ApplicationUser–Person no diagrama anterior representa a intenção arquitetural; sua implementação será revisada na Sprint 3. A convenção de setters privados ainda precisa ser aplicada a Naipe.Name.
+A associação ApplicationUser–Person no diagrama anterior representa a intenção arquitetural; sua implementação será revisada na Sprint 3. A convenção de setters privados já se aplica a Naipe.Name.
 
 ## Endpoints implementados no código
 
@@ -379,24 +381,48 @@ A associação ApplicationUser–Person no diagrama anterior representa a inten�
 | Persons | POST /api/persons | GET /api/persons | GET /api/persons/{id} |
 | Instruments | POST /api/instruments | GET /api/instruments | GET /api/instruments/{id} |
 | Naipes | POST /api/naipes | GET /api/naipes | GET /api/naipes/{id} |
+| Members | POST /api/members | GET /api/members | GET /api/members/{id} |
 
-Os novos endpoints de Naipes foram informados como criados e revisados estaticamente. A execução dos cenários HTTP abaixo ainda precisa ser verificada antes do fechamento da etapa. CreateMember e endpoints de Members permanecem pendentes.
+CreateMember recebe PersonId, InstrumentId e NaipeId. O caso de uso consulta pessoa, naipe e instrumento, rejeita referências inexistentes com 400 e uma segunda participação da mesma pessoa com 409, cria o Member e confirma pelo IUnitOfWork. O POST retorna 201 com o corpo e o Location /api/members/{id}. Os cenários 201, 400 e 409 foram verificados com a API em execução.
+
+A consulta de membros ativos (US-008) ainda não existe.
+
+## Testes automatizados
+
+Consona.Tests usa xUnit, NSubstitute e as asserções nativas do xUnit, e referencia apenas Domain e Application. Há 24 testes unitários aprovados:
+
+- Member: criação válida e rejeição de PersonId, InstrumentId e NaipeId vazios.
+- Person: criação válida, nome, e-mail e telefone vazios, normalização do e-mail e data de nascimento futura.
+- CreateMemberServices: criação válida, pessoa, naipe e instrumento inexistentes e pessoa que já possui Member. Os cenários de erro verificam a mensagem da exceção e que nada foi adicionado nem confirmado.
+
+Testes de integração com API e banco ainda não existem. A proteção contra gravações concorrentes pelo índice único só poderá ser verificada nesse nível.
 
 ## Tratamento de erros
 
-GlobalExceptionHandler implementa IExceptionHandler na API. RequestValidationException resulta em 400, ConflictException em 409 e exceções não mapeadas em 500. A resposta usa ProblemDetails e traceId; falhas inesperadas são registradas no log sem expor seus detalhes ao cliente. AddProblemDetails, AddExceptionHandler e UseExceptionHandler estão registrados.
+GlobalExceptionHandler implementa IExceptionHandler na API. RequestValidationException resulta em 400, ConflictException em 409, NotFoundException em 404 e exceções não mapeadas em 500. A resposta usa ProblemDetails e traceId; falhas inesperadas são registradas no log sem expor seus detalhes ao cliente. AddProblemDetails, AddExceptionHandler e UseExceptionHandler estão registrados.
 
 A convenção de listagem é 200 com uma coleção, inclusive vazia. Busca individual inexistente retorna 404. Respostas produzidas diretamente pelo controller não dependem de uma exceção.
 
+O 404 é reservado ao recurso identificado na URL. Referências inexistentes no corpo de uma requisição, como PersonId, InstrumentId ou NaipeId no cadastro de membro, resultam em RequestValidationException e resposta 400: a rota existe e o erro está nos dados enviados pelo cliente. A mesma regra vale para as próximas features que referenciarem registros por ID, como eventos e convocações.
+
 ## Ajustes e verificações pendentes
 
-- Corrigir a mensagem de duplicidade em CreateNaipesServices: ela ainda menciona instrumento.
-- Corrigir o Location do POST de Naipes e Instruments para usar uma rota iniciada por / ou geração de URL pela ação de consulta individual.
-- Restringir o setter de Naipe.Name e padronizar os membros dos DTOs C# em PascalCase.
+Members
+
+- Corrigir a consulta individual de membros. GetMembersServices lança RequestValidationException (400) para membro inexistente, contrariando a convenção de 404. MemberRepository.GetMemberById usa FindAsync(id, cancellationToken): essa chamada interpreta o token como um segundo valor de chave e falha em tempo de execução. A consulta também não carrega Person, Instrument e Naipe, usados no mapeamento da resposta.
+- Implementar a consulta de membros ativos (US-008).
+- Repassar o CancellationToken em GET /api/members.
+- Traduzir a violação do índice único de Member.PersonId em gravações concorrentes para 409.
+
+Pendências gerais
+
+- Corrigir o Location do POST de Instruments: a rota ainda não começa com /.
+- Padronizar os membros dos DTOs C# em PascalCase, como CreateNaipesResponseDTO.id e CreateMemberResponseDTO.name.
 - Validar nomes com mais de 100 caracteres antes da persistência, conforme o limite de NaipeConfiguration.
-- O índice único de Naipe.Name já está configurado. Traduzir a violação de unicidade em gravações concorrentes para conflito; a consulta prévia de existência não garante isso sozinha.
-- Verificar cadastro 201, nome vazio 400, duplicidade 409, consulta inexistente 404 e listagem vazia 200 com [].
-- Implementar o ADR-005 antes de CreateMember: transferir Division para Person e impor unicidade a Member.PersonId. A regra de participação única está definida; a alteração de persistência permanece pendente.
+- Os índices únicos de Naipe.Name e Instrument.Name já estão configurados. Traduzir a violação de unicidade em gravações concorrentes para conflito; a consulta prévia de existência não garante isso sozinha.
+- Verificar em todas as features os cenários de cadastro 201, nome vazio 400, duplicidade 409, consulta inexistente 404 e listagem vazia 200 com [].
+- Concluir o ADR-005: a validação do valor do enum existe em CreatePersonServices, mas ainda não em Person.ChangeDivision.
+- Definir a configuração de Nullable dos projetos: Domain e Application estão com disable; Infrastructure e Tests estão com enable.
 
 # 12. Decisões complementares
 
@@ -405,13 +431,14 @@ A convenção de listagem é 200 com uma coleção, inclusive vazia. Busca indiv
 - Autenticação e perfis transferidos para a Sprint 3 após Members; o Identity já configurado permanece como infraestrutura entregue.
 - Consona será um produto de código fechado. Repositório privado e nenhuma licença de código aberto por enquanto.
 - O .gitignore exclui resultados de compilação, dependências do frontend e configurações locais. Arquivos removidos do índice continuam em commits anteriores.
+- Testes com xUnit, NSubstitute para dublês das interfaces e asserções nativas do xUnit. FluentAssertions 8 ou posterior não será usado, porque exige licença paga para uso comercial. Os testes unitários não referenciam Infrastructure nem Api.
 
 # 13. Roadmap técnico revisado
 
 | Sprint | Escopo | Estado |
 |---|---|---|
 | 1 | Estrutura do backend, EF Core, SQL Server, infraestrutura Identity e migrations iniciais | Base de backend implementada; frontend não considerado concluído |
-| 2 | Persons, Instruments, Naipes, Members, DTOs, validações e primeiras verificações automatizadas | Em andamento; aplicar ADR-005 antes de CreateMember |
+| 2 | Persons, Instruments, Naipes, Members, DTOs, validações e primeiras verificações automatizadas | Em andamento; CreateMember e testes unitários concluídos; faltam consulta de membros, US-008 e pendências da seção 11 |
 | 3 | Login, JWT, recuperação de senha, perfis, bloqueio de usuários inativos e proteção dos endpoints | Planejada |
 | 4 | Eventos, convocações, respostas e painel de confirmações | Planejada |
 | 5 | Obras, compositores, movimentos e repertórios | Planejada |
@@ -422,7 +449,7 @@ O frontend React + Vite permanece planejado e deve acompanhar as entregas funcio
 
 ## Próximo passo didático
 
-Primeiro aplicar o ADR-005: mover Division para Person, ajustar contratos e mapeamentos e revisar a migration para preservar os dados. Depois construir IMemberRepository e CreateMember, recebendo PersonId, InstrumentId e NaipeId. O caso de uso verificará as referências e a ausência de uma participação existente, criará Member e confirmará pelo IUnitOfWork. Em seguida, implementar listagem e consulta individual de membros, incluindo a consulta de membros ativos prevista no backlog.
+Corrigir a consulta individual de membros: retornar 404 para membro inexistente, corrigir a chamada ao FindAsync e carregar pessoa, instrumento e naipe. Cobrir GetMembersServices com testes unitários. Depois implementar a consulta de membros ativos (US-008) e resolver as pendências gerais da seção 11 antes de encerrar a Sprint 2.
 
 # Histórico de versões
 
@@ -432,3 +459,4 @@ Primeiro aplicar o ADR-005: mover Division para Person, ajustar contratos e mape
 | 0.2 | Conversa anterior | Versão DOCX mencionada no histórico; arquivo não disponível nesta cópia local para comparação. |
 | 0.3 | 30/09/2026 | Atualização da fonte Markdown: features e endpoints atuais, tratamento de erros, pendências de revisão, código fechado e sprints reorganizadas. |
 | 0.4 | 01/10/2026 | ADR-005 aceito: divisão em Person, participação única na orquestra, funções administrativas na mesma participação e plano de migração dos dados. Implementação pendente. |
+| 0.5 | 04/11/2026 | Convenção de erros: referências inexistentes no corpo da requisição retornam 400; 404 reservado ao recurso da URL. Estado da implementação atualizado: ADR-005 em grande parte aplicado, endpoints de Members, Consona.Tests e pendências revisadas. |

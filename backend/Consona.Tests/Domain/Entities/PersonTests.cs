@@ -13,7 +13,7 @@ namespace Consona.Tests.Domain.Entities
             var email = "john.doe@example.com";
             var phone = "1234567890";
             var birthDate = new DateOnly(1990, 1, 1);
-            var division = MemberDivision.DivisãoDosEstudantes;
+            var division = MemberDivision.Juventude_Soka;
 
             // Act
             var person = new Person(name, email, phone, birthDate, division);
@@ -120,6 +120,6 @@ namespace Consona.Tests.Domain.Entities
             Assert.Equal(hoje, person.BirthDate);
         }
 
-        private static Person CriarPessoaValida() => new("John Doe", "john.doe@example.com", "1234567890", new DateOnly(1990, 1, 1), MemberDivision.DivisãoDosEstudantes);
+        private static Person CriarPessoaValida() => new("John Doe", "john.doe@example.com", "1234567890", new DateOnly(1990, 1, 1), MemberDivision.Juventude_Soka);
     }
 }

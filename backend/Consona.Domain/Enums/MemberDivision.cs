@@ -7,10 +7,8 @@ namespace Consona.Domain.Enums
 {
     public enum MemberDivision
     {
-        DivisãoDosEstudantes,
-        DivisãoMasculinaDeJovens,
-        DivisãoFemininaDeJovens,
-        DivisãoSenior,
-        DivisãoFeminina
+        Juventude_Soka,
+        Divisao_Senior,
+        Divisao_Feminina
     }
 }

@@ -136,7 +136,6 @@ public class CreateMemberServicesTests
         Assert.NotEqual(Guid.Empty, response.Id);
         Assert.Equal(person.Name, response.name);
 
-        // O membro foi adicionado ao repositório com os IDs do request...
         await _memberRepository.Received(1).AddAsync(
             Arg.Is<Member>(m =>
                 m.PersonId == request.PersonId &&
@@ -144,9 +143,8 @@ public class CreateMemberServicesTests
                 m.NaipeId == request.NaipeId),
             Arg.Any<CancellationToken>());
 
-        // ...e a gravação foi confirmada uma única vez.
         await _unitOfWork.Received(1).CommitAsync(Arg.Any<CancellationToken>());
     }
 
-    private static Person CriarPessoaValida() => new("John Doe", "john.doe@example.com", "1234567890", new DateOnly(1990, 1, 1), MemberDivision.DivisãoDosEstudantes);
+    private static Person CriarPessoaValida() => new("John Doe", "john.doe@example.com", "1234567890", new DateOnly(1990, 1, 1), MemberDivision.Juventude_Soka);
 }

@@ -16,11 +16,13 @@ using Consona.Application.Naipes.UseCases.GetNaipe;
 using Consona.Application.Naipes.Repositories;
 using Consona.Application.Members.Repositories;
 using Consona.Application.Members.UseCase.GetMember;
+using Consona.Application.Members.UseCase.CreateMember;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Controllers da API
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // Entity Framework
 builder.Services.AddDbContext<ConsonaDbContext>(options =>
@@ -42,7 +44,7 @@ builder.Services.AddScoped<GetInstrumentServices>();
 builder.Services.AddScoped<CreateInstrumentServices>();
 builder.Services.AddScoped<CreateNaipesServices>();
 builder.Services.AddScoped<GetNaipesServices>();
-// builder.Services.AddScoped<CreateMembersServices>();
+builder.Services.AddScoped<CreateMemberServices>();
 builder.Services.AddScoped<GetMembersServices>();
 
 // Identity

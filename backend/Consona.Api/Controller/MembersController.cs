@@ -45,7 +45,7 @@ namespace Consona.Api.Controller
         {
             var response = await _createMemberServices.CreateMemberAsync(member, cancellationToken);
 
-            return Created();
+            return Created($"/api/members/{response.Id}", response);
         }
     }
 }

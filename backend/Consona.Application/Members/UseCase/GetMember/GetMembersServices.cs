@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Consona.Application.Exceptions;
 using Consona.Application.Members.Repositories;
 using Consona.Domain.Entities;
 
@@ -23,13 +24,9 @@ namespace Consona.Application.Members.UseCase.GetMember
 
         public async Task<GetMemberResponseDTO?> GetMemberById(Guid id, CancellationToken cancellationToken = default)
         {
-            if(id == null)
-            {
-                return null;
-            }
-
             var member = await _memberRepository.GetMemberById(id, cancellationToken);
 
+            if(member == null) return null;
             return new GetMemberResponseDTO(
                 member.Id,
                 member.PersonId,

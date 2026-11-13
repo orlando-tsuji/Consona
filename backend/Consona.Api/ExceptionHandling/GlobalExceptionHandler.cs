@@ -31,6 +31,11 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
                 "Conflito",
                 conflict.Message),
 
+            NotFoundException notFound => (
+                StatusCodes.Status404NotFound,
+                "Não encontrado",
+                notFound.Message),
+
             _ => (
                 StatusCodes.Status500InternalServerError,
                 "Erro interno",
