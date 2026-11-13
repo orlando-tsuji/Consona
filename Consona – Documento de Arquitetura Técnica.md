@@ -1,5 +1,5 @@
 # Consona – Documento de Arquitetura Técnica
-**Versão:** 0.5 — Atualização de 04/11/2026
+**Versão:** 0.6 — Atualização de 13/11/2026
 
 ---
 
@@ -360,9 +360,9 @@ Manter a divisão junto aos dados da pessoa evita atribuir ao vínculo musical u
 Não adotar Person 1:N Member para funções administrativas nem tornar instrumento e naipe opcionais para esses músicos. A participação em vários grupos e os grupos sem atividade musical estão fora desta decisão e exigiriam nova revisão do modelo.
 
 ---
-# 11. Estado da implementação em 04/11/2026
+# 11. Estado da implementação em 13/11/2026
 
-Este retrato registra a revisão de 04/11/2026 e substitui o de 30/09/2026.
+Este retrato registra a revisão de 13/11/2026 e substitui o de 04/11/2026.
 
 ## Organização e persistência
 
@@ -370,7 +370,9 @@ A Application está organizada por feature: Persons, Instruments, Naipes e Membe
 
 IUnitOfWork está em Application/Abstractions/Persistence. ConsonaDbContext implementa CommitAsync por meio de SaveChangesAsync. O registro scoped resolve a mesma instância de contexto usada pelos repositórios. Casos de uso de escrita coordenam a inclusão e o commit; consultas não precisam confirmar alterações.
 
-Person, Member, Instrument e Naipe possuem entidades e configurações EF Core. As migrations são InitialIdentity, AddMembersStructure e AjusteEntidadePerson. Member usa PersonId, InstrumentId e NaipeId; Division pertence a Person, conforme o ADR-005. Não há MemberInstrument no MVP atual. O desenho inicial do produto com múltiplos instrumentos por vínculo fica substituído, para esta etapa, por um instrumento por Member.
+Person, Member, Instrument e Naipe possuem entidades e configurações EF Core. As migrations são InitialIdentity, AddMembersStructure, AjusteEntidadePerson e RenomearDivisoes. Member usa PersonId, InstrumentId e NaipeId; Division pertence a Person, conforme o ADR-005.
+
+O enum MemberDivision possui os valores Juventude_Soka, Divisao_Senior e Divisao_Feminina, gravados como texto. A migration RenomearDivisoes converteu os valores anteriores: DivisãoDosEstudantes, DivisãoMasculinaDeJovens e DivisãoFemininaDeJovens passaram a Juventude_Soka; DivisãoSenior e DivisãoFeminina passaram a Divisao_Senior e Divisao_Feminina. A migration interrompe a execução se restar um valor não reconhecido. Por consolidar três valores em um, a reversão (Down) não restaura a divisão original dessas pessoas: todas voltam como DivisãoDosEstudantes. Não há MemberInstrument no MVP atual. O desenho inicial do produto com múltiplos instrumentos por vínculo fica substituído, para esta etapa, por um instrumento por Member.
 
 A associação ApplicationUser–Person no diagrama anterior representa a intenção arquitetural; sua implementação será revisada na Sprint 3. A convenção de setters privados já se aplica a Naipe.Name.
 
@@ -384,6 +386,10 @@ A associação ApplicationUser–Person no diagrama anterior representa a inten�
 | Members | POST /api/members | GET /api/members | GET /api/members/{id} |
 
 CreateMember recebe PersonId, InstrumentId e NaipeId. O caso de uso consulta pessoa, naipe e instrumento, rejeita referências inexistentes com 400 e uma segunda participação da mesma pessoa com 409, cria o Member e confirma pelo IUnitOfWork. O POST retorna 201 com o corpo e o Location /api/members/{id}. Os cenários 201, 400 e 409 foram verificados com a API em execução.
+
+A consulta individual de membros segue a convenção das demais features: o repositório carrega Person, Instrument e Naipe com Include e retorna null quando o membro não existe; o serviço retorna null e o controller responde 404. A listagem de pessoas retorna 200 mesmo quando vazia.
+
+Enums são serializados como texto nas respostas e aceitos como texto nas requisições, por meio do JsonStringEnumConverter.
 
 A consulta de membros ativos (US-008) ainda não existe.
 
@@ -409,7 +415,7 @@ O 404 é reservado ao recurso identificado na URL. Referências inexistentes no 
 
 Members
 
-- Corrigir a consulta individual de membros. GetMembersServices lança RequestValidationException (400) para membro inexistente, contrariando a convenção de 404. MemberRepository.GetMemberById usa FindAsync(id, cancellationToken): essa chamada interpreta o token como um segundo valor de chave e falha em tempo de execução. A consulta também não carrega Person, Instrument e Naipe, usados no mapeamento da resposta.
+- Cobrir GetMembersServices com testes unitários e verificar a consulta individual com a API em execução, para um membro existente e um inexistente.
 - Implementar a consulta de membros ativos (US-008).
 - Repassar o CancellationToken em GET /api/members.
 - Traduzir a violação do índice único de Member.PersonId em gravações concorrentes para 409.
@@ -432,13 +438,14 @@ Pendências gerais
 - Consona será um produto de código fechado. Repositório privado e nenhuma licença de código aberto por enquanto.
 - O .gitignore exclui resultados de compilação, dependências do frontend e configurações locais. Arquivos removidos do índice continuam em commits anteriores.
 - Testes com xUnit, NSubstitute para dublês das interfaces e asserções nativas do xUnit. FluentAssertions 8 ou posterior não será usado, porque exige licença paga para uso comercial. Os testes unitários não referenciam Infrastructure nem Api.
+- Enums trafegam como texto no JSON da API (JsonStringEnumConverter), como já são gravados no banco. O contrato não depende da ordem de declaração dos valores; por isso, renomear um valor exige migration dos dados e altera o contrato com o frontend.
 
 # 13. Roadmap técnico revisado
 
 | Sprint | Escopo | Estado |
 |---|---|---|
 | 1 | Estrutura do backend, EF Core, SQL Server, infraestrutura Identity e migrations iniciais | Base de backend implementada; frontend não considerado concluído |
-| 2 | Persons, Instruments, Naipes, Members, DTOs, validações e primeiras verificações automatizadas | Em andamento; CreateMember e testes unitários concluídos; faltam consulta de membros, US-008 e pendências da seção 11 |
+| 2 | Persons, Instruments, Naipes, Members, DTOs, validações e primeiras verificações automatizadas | Em andamento; CreateMember, consultas de membros e testes unitários iniciais concluídos; faltam US-008 e pendências da seção 11 |
 | 3 | Login, JWT, recuperação de senha, perfis, bloqueio de usuários inativos e proteção dos endpoints | Planejada |
 | 4 | Eventos, convocações, respostas e painel de confirmações | Planejada |
 | 5 | Obras, compositores, movimentos e repertórios | Planejada |
@@ -449,7 +456,7 @@ O frontend React + Vite permanece planejado e deve acompanhar as entregas funcio
 
 ## Próximo passo didático
 
-Corrigir a consulta individual de membros: retornar 404 para membro inexistente, corrigir a chamada ao FindAsync e carregar pessoa, instrumento e naipe. Cobrir GetMembersServices com testes unitários. Depois implementar a consulta de membros ativos (US-008) e resolver as pendências gerais da seção 11 antes de encerrar a Sprint 2.
+Cobrir GetMembersServices com testes unitários e verificar a consulta individual de membros pela API. Depois implementar a consulta de membros ativos (US-008) e resolver as pendências gerais da seção 11 antes de encerrar a Sprint 2.
 
 # Histórico de versões
 
@@ -460,3 +467,4 @@ Corrigir a consulta individual de membros: retornar 404 para membro inexistente,
 | 0.3 | 30/09/2026 | Atualização da fonte Markdown: features e endpoints atuais, tratamento de erros, pendências de revisão, código fechado e sprints reorganizadas. |
 | 0.4 | 01/10/2026 | ADR-005 aceito: divisão em Person, participação única na orquestra, funções administrativas na mesma participação e plano de migração dos dados. Implementação pendente. |
 | 0.5 | 04/11/2026 | Convenção de erros: referências inexistentes no corpo da requisição retornam 400; 404 reservado ao recurso da URL. Estado da implementação atualizado: ADR-005 em grande parte aplicado, endpoints de Members, Consona.Tests e pendências revisadas. |
+| 0.6 | 13/11/2026 | Consulta individual de membros corrigida; enums como texto no JSON; novos valores de MemberDivision e migration RenomearDivisoes; enum mantém o nome MemberDivision; pendências e próximo passo atualizados. |
