@@ -10,7 +10,7 @@ namespace Consona.Application.Members.UseCase.GetMember
 {
     public class GetMembersServices
     {
-        public readonly IMemberRepository _memberRepository;
+        private readonly IMemberRepository _memberRepository;
 
         public GetMembersServices(IMemberRepository memberRepository)
         {
